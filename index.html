@@ -1,0 +1,57 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Realtime Checkbox Sync</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 24px; }
+    label { font-size: 20px; user-select: none; }
+  </style>
+</head>
+<body>
+  <label>
+    <input type="checkbox" id="sharedCheckbox"> تیک مشترک
+  </label>
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+  <script>
+    // پیکربندی Firebase پروژه شما
+    const firebaseConfig = {
+      apiKey: "AIzaSyCdVm4a9R2AUnzeuQU5QI_l7_I6XaVluqw",
+      authDomain: "test33-8f30b.firebaseapp.com",
+      databaseURL: "https://test33-8f30b-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "test33-8f30b",
+      storageBucket: "test33-8f30b.firebasestorage.app",
+      messagingSenderId: "544712507252",
+      appId: "1:544712507252:web:245c01b2e87f978465b621"
+    };
+
+    // مقداردهی اولیه
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    const checkbox = document.getElementById('sharedCheckbox');
+    const path = 'shared/checkbox1';
+
+    let suppressWrite = false;
+
+    // شنیدن تغییرات از دیتابیس
+    db.ref(path).on('value', snapshot => {
+      const val = snapshot.val();
+      suppressWrite = true;
+      checkbox.checked = !!val;
+      setTimeout(() => { suppressWrite = false; }, 50);
+    });
+
+    // ارسال تغییرات به دیتابیس
+    checkbox.addEventListener('change', () => {
+      if (suppressWrite) return;
+      db.ref(path).set(checkbox.checked);
+    });
+  </script>
+</body>
+</html>
